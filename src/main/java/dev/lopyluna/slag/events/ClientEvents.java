@@ -11,7 +11,6 @@ import dev.lopyluna.slag.content.blocks.forge.client.ForgeScreen;
 import dev.lopyluna.slag.content.blocks.melter.MelterRenderer;
 import dev.lopyluna.slag.content.blocks.melter.client.MelterScreen;
 import dev.lopyluna.slag.content.blocks.table.TableRenderer;
-import dev.lopyluna.slag.content.smithing.client.ModularSmithingScreen;
 import dev.lopyluna.slag.register.AllBETypes;
 import dev.lopyluna.slag.register.AllMenuTypes;
 import net.neoforged.api.distmarker.Dist;
@@ -44,6 +43,5 @@ public class ClientEvents {
         event.register(AllMenuTypes.FORGE.get(), ForgeScreen::new);
         event.register(AllMenuTypes.INTERFACE.get(), InterfaceScreen::new);
         event.register(AllMenuTypes.MELTER.get(), MelterScreen::new);
-        event.register(AllMenuTypes.MODULAR_SMITHING.get(), ModularSmithingScreen::new);
     }
 }

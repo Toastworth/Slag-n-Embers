@@ -35,7 +35,6 @@ public class SlagEmbers {
 
     public SlagEmbers(IEventBus modEventBus, ModContainer modContainer) {
         REGISTER.register(modEventBus);
-        AllTraitEffects.register(modEventBus);
         AllCreativeTabs.register();
         REG.registerEventListeners(modEventBus);
         AllSoundEvents.prepare();
@@ -45,10 +44,6 @@ public class SlagEmbers {
         if (ModList.get().isLoaded("create")) CreateCompat.register(modEventBus);
         AllTags.addGenerators();
         AllDataComponents.register();
-        AllTraits.register();
-        AllMaterials.register();
-        AllParts.register();
-        AllModulars.register();
         AllItems.register();
         AllBlocks.register();
         AllBETypes.register();

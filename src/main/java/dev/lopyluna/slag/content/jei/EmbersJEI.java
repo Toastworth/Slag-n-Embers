@@ -11,21 +11,16 @@ import dev.lopyluna.slag.content.blocks.melter.MeltingRecipe;
 import dev.lopyluna.slag.content.blocks.melter.client.MelterMenu;
 import dev.lopyluna.slag.content.blocks.melter.client.MelterScreen;
 import dev.lopyluna.slag.content.blocks.table.TableCastingRecipe;
-import dev.lopyluna.slag.content.items.modular.DataDynamicParts;
 import dev.lopyluna.slag.content.jei.category.*;
-import dev.lopyluna.slag.content.smithing.client.ModularSmithingScreen;
 import dev.lopyluna.slag.content.temperature.Temperatures;
-import dev.lopyluna.slag.content.traits.Traits;
-import dev.lopyluna.slag.content.types.Incompatible;
-import dev.lopyluna.slag.content.types.ModularType;
 import dev.lopyluna.slag.content.utils.ItemResult;
 import dev.lopyluna.slag.register.*;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.constants.VanillaTypes;
-import mezz.jei.api.helpers.IModIdHelper;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
+import mezz.jei.api.helpers.IModIdHelper;
 import mezz.jei.api.neoforge.NeoForgeTypes;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.registration.*;
@@ -38,14 +33,15 @@ import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackLinkedSet;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.*;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeInput;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.neoforged.neoforge.fluids.FluidStack;
-import javax.annotation.Nonnull;
 
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -62,7 +58,6 @@ public class EmbersJEI implements IModPlugin {
     @Nullable private IRecipeCategory<RecipeHolder<TableCastingRecipe>> tableCastingCategory;
     @Nullable private IRecipeCategory<RecipeHolder<BasinCastingRecipe>> basinCastingCategory;
     @Nullable private IRecipeCategory<RecipeHolder<AlloyingRecipe>> alloyingCategory;
-    @Nullable private IRecipeCategory<ModularType> modularCategory;
     public static IModIdHelper modIds;
     private List<HeatingCategory.Heater> heaters = List.of();
     private int heaterVersion = -1;
@@ -78,7 +73,6 @@ public class EmbersJEI implements IModPlugin {
         registration.addRecipeCategories(tableCastingCategory = new TableCastingCategory(guiHelper));
         registration.addRecipeCategories(basinCastingCategory = new BasinCastingCategory(guiHelper));
         registration.addRecipeCategories(alloyingCategory = new AlloyingCategory(guiHelper));
-        registration.addRecipeCategories(modularCategory = new ModularCategory(guiHelper));
         registration.addRecipeCategories(new HeatingCategory(guiHelper));
     }
 
@@ -92,7 +86,6 @@ public class EmbersJEI implements IModPlugin {
         safely("table casting", () -> registration.addRecipes(EmbersRecipesJEI.TABLE_CASTING.get(), getTableCastingRecipes(tableCastingCategory, level)));
         safely("basin casting", () -> registration.addRecipes(EmbersRecipesJEI.BASIN_CASTING.get(), handled(level, AllRecipes.BASIN_CASTING.get(), basinCastingCategory)));
         safely("alloying", () -> registration.addRecipes(EmbersRecipesJEI.ALLOYING.get(), handled(level, AllRecipes.ALLOYING.get(), alloyingCategory)));
-        safely("modular", () -> registration.addRecipes(EmbersRecipesJEI.MODULAR, getModularRecipes()));
         heaters = HeatingCategory.heaters();
         heaterVersion = Temperatures.version;
         registration.addRecipes(EmbersRecipesJEI.HEATING, heaters);
@@ -116,12 +109,6 @@ public class EmbersJEI implements IModPlugin {
                 return clickable(im, screen.ingredient, screen.ingredientArea);
             }
         });
-        registration.addGuiContainerHandler(ModularSmithingScreen.class, new IGuiContainerHandler<>() {
-            @Override
-            public @Nonnull List<Rect2i> getGuiExtraAreas(ModularSmithingScreen screen) {
-                return screen.extraAreas();
-            }
-        });
     }
 
     private static Optional<IClickableIngredient<?>> clickable(IIngredientManager im, @Nullable Object ingredient, @Nullable Rect2i area) {
@@ -136,11 +123,6 @@ public class EmbersJEI implements IModPlugin {
     }
 
     @Override
-    public void registerAdvanced(IAdvancedRegistration registration) {
-        registration.addTypedRecipeManagerPlugin(EmbersRecipesJEI.MODULAR, new ModularRecipes());
-    }
-
-    @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(AllBlocks.FORGE, RecipeTypes.FUELING);
         registration.addRecipeCatalyst(AllBlocks.FORGE, EmbersRecipesJEI.DOUBLE_SMELTING.get());
@@ -151,17 +133,8 @@ public class EmbersJEI implements IModPlugin {
         registration.addRecipeCatalyst(AllItems.CAST_IRON_MOLD, EmbersRecipesJEI.TABLE_CASTING.get());
         registration.addRecipeCatalyst(AllBlocks.BASIN, EmbersRecipesJEI.BASIN_CASTING.get());
         registration.addRecipeCatalyst(AllBlocks.CRUCIBLE, EmbersRecipesJEI.ALLOYING.get());
-        registration.addRecipeCatalyst(new ItemStack(Items.SMITHING_TABLE), EmbersRecipesJEI.MODULAR);
-        registration.addRecipeCatalyst(AllItems.MODULAR_ITEM, EmbersRecipesJEI.MODULAR);
         registration.addRecipeCatalyst(AllBlocks.MELTER, EmbersRecipesJEI.HEATING);
         registration.addRecipeCatalyst(AllBlocks.CRUCIBLE, EmbersRecipesJEI.HEATING);
-    }
-
-    public List<ModularType> getModularRecipes() {
-        return AllDynamicTypes.getAllModulars().stream()
-                .filter(modular -> !ModularCategory.results(modular).isEmpty())
-                .sorted(Comparator.comparingInt((ModularType modular) -> modular.sortOrder).thenComparing(modular -> modular.id.toString()))
-                .toList();
     }
 
     public List<RecipeHolder<TableCastingRecipe>> getTableCastingRecipes(IRecipeCategory<RecipeHolder<TableCastingRecipe>> category, ClientLevel level) {
@@ -205,8 +178,6 @@ public class EmbersJEI implements IModPlugin {
 
     @Override
     public void registerItemSubtypes(ISubtypeRegistration reg) {
-        reg.registerSubtypeInterpreter(AllItems.DYNAMIC_PART.get(), EmbersSubtypeInterpreters.PART_INSTANCE);
-        reg.registerSubtypeInterpreter(AllItems.MODULAR_ITEM.get(), EmbersSubtypeInterpreters.MODULAR_INSTANCE);
         reg.registerSubtypeInterpreter(AllItems.SANDSTONE_MOLD.get(), EmbersSubtypeInterpreters.MOLD_INSTANCE);
         reg.registerSubtypeInterpreter(AllItems.TERRACOTTA_MOLD.get(), EmbersSubtypeInterpreters.MOLD_INSTANCE);
         reg.registerSubtypeInterpreter(AllItems.CAST_IRON_MOLD.get(), EmbersSubtypeInterpreters.MOLD_INSTANCE);
@@ -219,52 +190,6 @@ public class EmbersJEI implements IModPlugin {
         var im = rt.getIngredientManager();
 
         var variants = new ArrayList<ItemStack>();
-
-        var materials = AllDynamicTypes.getAllMaterials().stream()
-                .sorted(Comparator.comparingInt(type -> type.sortOrder)).toList();
-        var parts = AllDynamicTypes.getAllParts().stream()
-                .sorted(Comparator.comparingInt(type -> type.sortOrder)).toList();
-        var modulars = AllDynamicTypes.getAllModulars().stream()
-                .sorted(Comparator.comparingInt(type -> type.sortOrder)).toList();
-
-        for (var material : materials) for (var part : parts) {
-            if (!Incompatible.compatible(material, part)) continue;
-            var item = AllItems.DYNAMIC_PART.get();
-            var stack = item.getDefaultInstance();
-
-            item.setMaterialType(stack, material);
-            item.setPartType(stack, part);
-
-            variants.add(stack);
-        }
-
-        for (var material : materials) for (var modular : modulars) {
-            var result = modular.getResultStack();
-            if (!result.isEmpty()) continue;
-            var baseTool = AllItems.MODULAR_ITEM.asStack();
-            var toolParts = new ArrayList<ItemStack>();
-            for (var part : AllDynamicTypes.getAllPartsFromModular(modular)) {
-                var dynamicPart = AllItems.DYNAMIC_PART.get();
-                var stack = dynamicPart.getDefaultInstance();
-                dynamicPart.setMaterialType(stack, material);
-                dynamicPart.setPartType(stack, part);
-                stack.set(AllDataComponents.BUILT, modular.id);
-                toolParts.add(stack);
-            }
-
-            for (var stack : modular.finalSegmentStacks) {
-                var copy = stack.copy();
-                copy.set(AllDataComponents.BUILT, modular.id);
-                toolParts.add(copy);
-            }
-
-            if (!Incompatible.compatible(toolParts, modular)) continue;
-            baseTool.set(AllDataComponents.DYNAMIC_PARTS, new DataDynamicParts(toolParts));
-            baseTool.set(AllDataComponents.MODULAR_TYPE, modular.id);
-            Traits.of(baseTool).applyComponents(baseTool);
-
-            variants.add(baseTool);
-        }
 
         for (var mold : AllItems.MOLDS) for (var cast : AllTags.CASTS) {
             var stack = mold.asStack();

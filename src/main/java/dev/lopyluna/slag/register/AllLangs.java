@@ -3,21 +3,13 @@ package dev.lopyluna.slag.register;
 import com.mojang.datafixers.util.Pair;
 import com.tterrag.registrate.providers.RegistrateLangProvider;
 import dev.lopyluna.slag.SlagEmbers;
-import dev.lopyluna.slag.content.items.dynamic_part.IModularItem;
-import dev.lopyluna.slag.content.items.modular.DataDynamicParts;
 import dev.lopyluna.slag.content.temperature.Temperatures.Heat;
 import dev.lopyluna.slag.content.temperature.Temperatures.Tiers;
 import dev.lopyluna.slag.content.temperature.Temperatures.Type;
-import dev.lopyluna.slag.content.traits.Trait;
-import dev.lopyluna.slag.content.traits.Traits;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FastColor;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 
 import javax.annotation.Nullable;
@@ -84,92 +76,7 @@ public class AllLangs {
         return ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(number);
     }
 
-    public static MutableComponent trait(Trait trait) {
-        var name = trait.type().name();
-        if (trait.value() != 0) name.append(" " + format(trait.value()));
-        return name.withStyle(style -> style.withColor(trait.type().color));
-    }
-
-    public static void traits(List<Component> tooltip, Traits traits) {
-        for (var trait : traits.visible) tooltip.add(trait(trait));
-    }
-
-    public static void modularTraits(List<Component> tooltip, boolean ctrl, IModularItem modular, ItemStack stack) {
-        if (!ctrl) return;
-        var traits = modular.getTraits(stack).visible;
-        if (traits.isEmpty()) return;
-        tooltip.add(Component.literal(" ").append(tr("modular_traits")).append(":").withStyle(ChatFormatting.GRAY));
-        for (var trait : traits) tooltip.add(Component.literal("  ").append(trait(trait)));
-    }
-
-    public static void modularParts(List<Component> tooltip, List<ItemStack> toolParts) {
-        var shift = Screen.hasShiftDown();
-        trHoldKeyTooltip(tooltip, shift, "shift", "parts", null, null, false, null);
-        if (shift) {
-            tooltip.add(Component.literal(" ").append(tr("modular_parts")).append(":").withStyle(ChatFormatting.GRAY));
-            for (var part : toolParts) tooltip.add(Component.literal("  ").append(part.getHoverName()).append(part.getCount() == 1 ? "" : " " + part.getCount() + "x").withColor(FastColor.ARGB32.color(115, 115, 115)));
-        }
-    }
-
-    private static String durability(ItemStack stack, IModularItem modular, float dura) {
-        return modular instanceof Item item && stack.isDamageableItem() ? (item.getMaxDamage(stack) - item.getDamage(stack)) + " / " + item.getMaxDamage(stack) : format(dura);
-    }
-
-    public static void modularToolStats(List<Component> tooltip, DataDynamicParts parts, ItemStack stack, IModularItem modular) {
-        var ctrl = Screen.hasControlDown();
-        var sharp = modular.getSharp(stack);
-        var dura = modular.getDura(stack);
-        var attackSpeed = modular.getAttackSpeed(stack);
-        var speed = modular.getSpeed(stack);
-        var tier = modular.getTier(stack);
-        var ench = Math.round(modular.getEnch(stack));
-        trHoldKeyTooltip(tooltip, ctrl, "ctrl", "stats",
-                ChatFormatting.GRAY, "modular_stats", false, ChatFormatting.BLUE,
-                stat("modular_damage", sharp, format(1 + sharp)),
-                stat("modular_durability", dura, durability(stack, modular, dura)),
-                stat("modular_attack_speed", attackSpeed, format(4 - attackSpeed)),
-                stat("modular_mine_speed", speed, format(speed)),
-                stat("modular_tier", tier, format(tier)),
-                stat("modular_enchantability", ench, "" + ench)
-        );
-        modularTraits(tooltip, ctrl, modular, stack);
-    }
-    public static void modularArmorStats(List<Component> tooltip, DataDynamicParts parts, ItemStack stack, IModularItem modular) {
-        var ctrl = Screen.hasControlDown();
-        var defense = Math.round(modular.getDefense(stack));
-        var dura = modular.getDura(stack);
-        var kbRes = modular.getKbRes(stack);
-        var tough = Math.round(modular.getTough(stack));
-        var tier = modular.getTier(stack);
-        var ench = Math.round(modular.getEnch(stack));
-        trHoldKeyTooltip(tooltip, ctrl, "ctrl", "stats",
-                ChatFormatting.GRAY, "modular_stats", false, ChatFormatting.BLUE,
-                stat("modular_defense", defense, format(defense)),
-                stat("modular_durability", dura, durability(stack, modular, dura)),
-                stat("modular_knockback_resistance", kbRes, format(kbRes)),
-                stat("modular_toughness", tough, format(tough)),
-                stat("modular_tier", tier, format(tier)),
-                stat("modular_enchantability", ench, "" + ench)
-        );
-        modularTraits(tooltip, ctrl, modular, stack);
-    }
-
-    private static String partName(String id) {
-        return switch (id) {
-            case "plate" -> "Armor Plate";
-            case "helmet" -> "Head Piece";
-            case "chestplate" -> "Chest Piece";
-            case "leggings" -> "Leg Piece";
-            case "boots" -> "Foot Piece";
-            default -> RegistrateLangProvider.toEnglishName(id);
-        };
-    }
-
     public static void addTranslations() {
-        for (var trait : AllDynamicTypes.getAllTraits()) REG.addLang("trait", trait.id, RegistrateLangProvider.toEnglishName(trait.id.getPath()));
-        for (var part : AllDynamicTypes.getAllParts()) REG.addLang("part", part.id, partName(part.id.getPath()));
-        for (var material : AllDynamicTypes.getAllMaterials()) REG.addLang("material", material.id, RegistrateLangProvider.toEnglishName(material.id.getPath()));
-        for (var modular : AllDynamicTypes.getAllModulars()) REG.addLang("modular", modular.id, RegistrateLangProvider.toEnglishName(modular.id.getPath()));
         REG.addRawLang("item.slag.part_name", "%1$s %2$s");
         REG.addRawLang("item.slag.modular_name", "%1$s %2$s");
         REG.addRawLang("item.slag.material_pair", "%1$s %2$s");
@@ -214,36 +121,14 @@ public class AllLangs {
         for (var tier : Tiers.values()) REG.addLang("tooltip", SlagEmbers.loc("temperature." + tier.id), RegistrateLangProvider.toEnglishName(tier.id));
         for (var type : Type.values()) REG.addLang("tooltip", SlagEmbers.loc("heat_type." + type.id), RegistrateLangProvider.toEnglishName(type.id));
 
-        REG.addLang("tooltip", SlagEmbers.loc("modular_tool_waiting"), "Add parts to start building");
-        REG.addLang("tooltip", SlagEmbers.loc("modular_template"), "Place in a Smithing Table to start building a tool");
-        REG.addLang("container", SlagEmbers.loc("modular_smithing"), "Modular Smithing");
-
-        REG.addLang("tooltip", SlagEmbers.loc("modular_stats"), "Modular Stats");
-        REG.addLang("tooltip", SlagEmbers.loc("modular_traits"), "Traits");
-        REG.addLang("tooltip", SlagEmbers.loc("modular_defense"), "Defense");
-        REG.addLang("tooltip", SlagEmbers.loc("modular_knockback_resistance"), "Knockback Resistance");
-        REG.addLang("tooltip", SlagEmbers.loc("modular_toughness"), "Toughness");
-        REG.addLang("tooltip", SlagEmbers.loc("modular_damage"), "Damage");
-        REG.addLang("tooltip", SlagEmbers.loc("modular_durability"), "Durability");
-        REG.addLang("tooltip", SlagEmbers.loc("modular_attack_speed"), "Attack Speed");
-        REG.addLang("tooltip", SlagEmbers.loc("modular_mine_speed"), "Mining Speed");
-        REG.addLang("tooltip", SlagEmbers.loc("modular_tier"), "Tier");
-        REG.addLang("tooltip", SlagEmbers.loc("modular_enchantability"), "Enchantability");
-        REG.addLang("tooltip", SlagEmbers.loc("modular_parts"), "Modular Parts");
-        REG.addLang("tooltip", SlagEmbers.loc("modular_possible"), "Possible Items");
-        REG.addLang("tooltip", SlagEmbers.loc("modular_possible_parts"), "Possible Parts");
-        REG.addLang("tooltip", SlagEmbers.loc("modular_extract"), "Click a part on the tool to take it out");
-
         REG.addLang("tooltip", SlagEmbers.loc("imprint"), "Imprint a Shape:");
-        REG.addLang("tooltip", SlagEmbers.loc("imprint.desc"), "In your inventory, right-click certain items onto this mold, such as ingots or tool parts");
+        REG.addLang("tooltip", SlagEmbers.loc("imprint.desc"), "In your inventory, right-click certain items onto this mold, such as ingots");
         REG.addLang("tooltip", SlagEmbers.loc("clear_imprint"), "Clear the Imprint:");
         REG.addLang("tooltip", SlagEmbers.loc("clear_imprint.desc"), "Right-click it with an empty cursor, or Sneak + Use while holding it");
 
         REG.addLang("tooltip", SlagEmbers.loc("shift"), "Shift");
         REG.addLang("tooltip", SlagEmbers.loc("ctrl"), "Ctrl");
 
-        REG.addLang("tooltip", SlagEmbers.loc("stats"), "Hold [%s] for Stats");
-        REG.addLang("tooltip", SlagEmbers.loc("parts"), "Hold [%s] for Parts");
         REG.addLang("tooltip", SlagEmbers.loc("dynamic_multiblock"), "Dynamic Multiblock");
 
         REG.addLang("tooltip", SlagEmbers.loc("blocks"), "%s Blocks");

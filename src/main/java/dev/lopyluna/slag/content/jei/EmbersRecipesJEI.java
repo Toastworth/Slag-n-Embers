@@ -7,7 +7,6 @@ import dev.lopyluna.slag.content.blocks.forge.DoubleSmeltingRecipe;
 import dev.lopyluna.slag.content.blocks.melter.MeltingRecipe;
 import dev.lopyluna.slag.content.blocks.table.TableCastingRecipe;
 import dev.lopyluna.slag.content.jei.category.HeatingCategory;
-import dev.lopyluna.slag.content.types.ModularType;
 import dev.lopyluna.slag.register.AllRecipes;
 import mezz.jei.api.recipe.RecipeType;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -22,7 +21,6 @@ public class EmbersRecipesJEI {
     public static final Supplier<RecipeType<RecipeHolder<AlloyingRecipe>>> ALLOYING = RecipeType.createFromDeferredVanilla(AllRecipes.ALLOYING::get);
 
     public static final RecipeType<HeatingCategory.Heater> HEATING = RecipeType.create(SlagEmbers.MOD_ID, "heating", HeatingCategory.Heater.class);
-    public static final RecipeType<ModularType> MODULAR = RecipeType.create(SlagEmbers.MOD_ID, "modular", ModularType.class);
 
     public static void register() {}
 }

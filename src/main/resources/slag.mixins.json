@@ -7,24 +7,15 @@
     "AxeItemAccessor",
     "BuildCreativeModeTabContentsEventMixin",
     "FurnaceResultSlotAccessor",
-    "IngredientMixin",
     "LevelChunkMixin",
-    "ItemStackMixin",
-    "LivingEntityMixin",
-    "PlayerMixin",
     "RecipeManagerAccessor",
     "RecipeManagerMixin",
     "ReloadableServerResourcesMixin",
-    "SmithingMenuMixin",
     "SmithingTransformRecipeAccessor"
   ],
   "client": [
     "BlockEntityRenderDispatcherMixin",
-    "CapeLayerMixin",
-    "ElytraLayerMixin",
-    "HumanoidArmorLayerMixin",
     "LevelRendererAccessor",
-    "LocalPlayerMixin",
     "RenderChunkMixin"
   ],
   "injectors": {

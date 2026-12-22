@@ -2,7 +2,6 @@ package dev.lopyluna.slag.register;
 
 import com.mojang.serialization.Codec;
 import dev.lopyluna.slag.content.AllUtils;
-import dev.lopyluna.slag.content.items.modular.DataDynamicParts;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -36,10 +35,6 @@ public class AllDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> SELECTED = REGISTER.components()
             .registerComponentType("selected", b -> b
                     .persistent(ResourceLocation.CODEC).networkSynchronized(ResourceLocation.STREAM_CODEC).cacheEncoding());
-
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<DataDynamicParts>> DYNAMIC_PARTS = REGISTER.components()
-            .registerComponentType("dynamic_parts", b -> b
-                    .persistent(DataDynamicParts.CODEC).networkSynchronized(DataDynamicParts.STREAM_CODEC).cacheEncoding());
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> MATERIAL_TYPE = REGISTER.components()
             .registerComponentType("material_type", b -> b
                     .persistent(ResourceLocation.CODEC).networkSynchronized(ResourceLocation.STREAM_CODEC).cacheEncoding());

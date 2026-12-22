@@ -7,13 +7,10 @@ import com.tterrag.registrate.util.entry.BlockEntityEntry;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import com.tterrag.registrate.util.nullness.NonNullFunction;
 import dev.lopyluna.slag.SlagEmbers;
-import dev.lopyluna.slag.content.items.dynamic_part.IDynamicPart;
-import dev.lopyluna.slag.content.items.modular.ModularItem;
 import dev.lopyluna.slag.content.temperature.Temperatures;
 import dev.lopyluna.slag.content.temperature.Temperatures.Heat;
 import dev.lopyluna.slag.content.temperature.Temperatures.Tiers;
 import dev.lopyluna.slag.content.temperature.Temperatures.Type;
-import dev.lopyluna.slag.register.AllDataComponents;
 import dev.lopyluna.slag.register.AllLangs;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.ChatFormatting;
@@ -164,34 +161,6 @@ public class AllUtils {
                 .requires(compact)
                 .unlockedBy("has_compact", has(compactResult))
                 .save(p, SlagEmbers.loc("crafting/ingot_from_block_" + c.getName()));
-    }
-
-
-    public static boolean matchesAnyTag(ModularItem item, ItemStack self, TagKey<Item> tag) {
-        if ((!item.hasModularType(self) || !self.has(AllDataComponents.MODULAR_TYPE))) return false;
-        var modularType = item.getModularType(self);
-        if (modularType == null) return false;
-        for (var itemTag : modularType.itemTags) if (eqOrSuperset(tag, itemTag)) return true;
-        return false;
-    }
-
-    public static boolean matchesAnyTag(IDynamicPart item, ItemStack self, TagKey<Item> tag) {
-        var type = item.getPartType(self);
-        if (type.isEmpty()) return false;
-        for (var itemTag : type.get().itemTags) if (eqOrSuperset(tag, itemTag)) return true;
-        return false;
-    }
-
-    public static List<TagKey<Item>> getTags(ModularItem item, ItemStack self) {
-        if ((!item.hasModularType(self) || !self.has(AllDataComponents.MODULAR_TYPE))) return List.of();
-        var modularType = item.getModularType(self);
-        if (modularType == null) return List.of();
-        return modularType.itemTags;
-    }
-    public static List<TagKey<Item>> getTags(IDynamicPart item, ItemStack self) {
-        var type = item.getPartType(self);
-        if (type.isEmpty()) return List.of();
-        return type.get().itemTags;
     }
 
     private static final Map<TagKey<Item>, Map<TagKey<Item>, Boolean>> SUPERSETS = new ConcurrentHashMap<>();

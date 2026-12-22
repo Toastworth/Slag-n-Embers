@@ -3,10 +3,8 @@ package dev.lopyluna.slag;
 import dev.lopyluna.slag.client.render.CustomRenderedItemModel;
 import dev.lopyluna.slag.client.render.CustomRenderedItems;
 import dev.lopyluna.slag.content.ponder.SlagPonderPlugin;
-import dev.lopyluna.slag.content.traits.Traits;
 import net.createmod.catnip.registry.RegisteredObjectsHelper;
 import net.createmod.ponder.foundation.PonderIndex;
-import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.world.item.Item;
@@ -30,20 +28,6 @@ public class SlagEmbersClient {
 
     public static void clientInit(final FMLClientSetupEvent event) {
         PonderIndex.addPlugin(new SlagPonderPlugin());
-
-        event.enqueueWork(() -> {
-            ItemProperties.registerGeneric(SlagEmbers.loc("armor_type"), (stack, world, entity, seed) -> {
-                var slot = Traits.of(stack).equipmentSlot;
-                if (slot == null) return 0;
-                return switch (slot) {
-                    case HEAD -> 3;
-                    case CHEST -> 2;
-                    case LEGS -> 4;
-                    case FEET -> 1;
-                    default -> 0;
-                };
-            });
-        });
     }
 
     public static void onModelBake(ModelEvent.ModifyBakingResult event) {

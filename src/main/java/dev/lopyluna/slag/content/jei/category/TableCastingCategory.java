@@ -6,11 +6,9 @@ import dev.lopyluna.slag.content.blocks.table.TableBE;
 import dev.lopyluna.slag.content.blocks.table.TableCastingRecipe;
 import dev.lopyluna.slag.content.jei.EmbersJEI;
 import dev.lopyluna.slag.content.jei.EmbersRecipesJEI;
-import dev.lopyluna.slag.content.types.Incompatible;
 import dev.lopyluna.slag.content.utils.FluidInput;
 import dev.lopyluna.slag.register.AllBlocks;
 import dev.lopyluna.slag.register.AllDataComponents;
-import dev.lopyluna.slag.register.AllDynamicTypes;
 import dev.lopyluna.slag.register.AllItems;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -137,17 +135,7 @@ public class TableCastingCategory extends AbstractRecipeCategory<RecipeHolder<Ta
             var stack = new ItemStack(holder);
             if (input.test(stack)) stacks.add(stack);
         }
-        var item = AllItems.DYNAMIC_PART.get();
-        for (var part : AllDynamicTypes.getAllParts()) {
-            if (!cast.equals(AllItems.getCast(part))) continue;
-            for (var material : AllDynamicTypes.getAllMaterials()) {
-                if (!Incompatible.compatible(material, part)) continue;
-                var stack = item.getDefaultInstance();
-                item.setMaterialType(stack, material);
-                item.setPartType(stack, part);
-                stacks.add(stack);
-            }
-        }
+
         return stacks;
     }
 
