@@ -50,26 +50,6 @@ import static dev.lopyluna.slag.content.utils.BlockHelper.getExistingModel;
 
 @SuppressWarnings({"removal", "unused"})
 public class AllBlocks {
-    public static final BlockEntry<Block> ROSE_GOLD_BLOCK = REG.block("rose_gold_block", Block::new)
-            .lang("Block of Rose Gold")
-            .initialProperties(() -> Blocks.GOLD_BLOCK)
-            .properties(p -> p.mapColor(MapColor.COLOR_PINK).requiresCorrectToolForDrops())
-            .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_IRON_TOOL, BlockTags.BEACON_BASE_BLOCKS, AllTags.blockC("storage_blocks"), AllTags.blockC("storage_blocks/rose_gold"))
-            .item()
-            .tag(AllTags.itemC("storage_blocks"), AllTags.itemC("storage_blocks/rose_gold"))
-            .build()
-            .register();
-
-    public static final BlockEntry<Block> CAST_IRON_BLOCK = REG.block("cast_iron_block", Block::new)
-            .lang("Block of Cast Iron")
-            .initialProperties(() -> Blocks.IRON_BLOCK)
-            .properties(p -> p.sound(SoundType.NETHERITE_BLOCK).mapColor(MapColor.COLOR_GRAY).requiresCorrectToolForDrops())
-            .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NEEDS_STONE_TOOL, BlockTags.BEACON_BASE_BLOCKS, AllTags.blockC("storage_blocks"), AllTags.blockC("storage_blocks/cast_iron"))
-            .item()
-            .tag(AllTags.itemC("storage_blocks"), AllTags.itemC("storage_blocks/cast_iron"))
-            .build()
-            .register();
-
     public static final BlockEntry<Block> DEEP_ALLOY_BLOCK = REG.block("deep_alloy_block", Block::new)
             .lang("Block of Deep Alloy")
             .initialProperties(() -> Blocks.GOLD_BLOCK)
@@ -104,12 +84,10 @@ public class AllBlocks {
 
                 AlloyingRecipeBuilder.create(AllFluids.MOLTEN_OBSIDIAN.getSource(), MelterBE.NUGGET_SIZE, fluid(Fluids.WATER, MelterBE.NUGGET_SIZE), fluid(Fluids.LAVA, MelterBE.NUGGET_SIZE))
                         .unlockedBy("has_lava", has(Items.LAVA_BUCKET)).save(p, SlagEmbers.loc("alloying/molten_obsidian"));
-                AlloyingRecipeBuilder.create(AllFluids.MOLTEN_ROSE_GOLD.getSource(), MelterBE.NUGGET_SIZE * 2, fluid(AllFluids.MOLTEN_GOLD.getSource(), MelterBE.NUGGET_SIZE), fluid(AllFluids.MOLTEN_COPPER.getSource(), MelterBE.NUGGET_SIZE))
-                        .unlockedBy("has_lava", has(Items.LAVA_BUCKET)).save(p, SlagEmbers.loc("alloying/molten_rose_gold"));
                 AlloyingRecipeBuilder.create(AllFluids.MOLTEN_ROSE_QUARTZ.getSource(), MelterBE.NUGGET_SIZE, fluid(AllFluids.MOLTEN_QUARTZ.getSource(), MelterBE.NUGGET_SIZE), fluid(AllFluids.MOLTEN_REDSTONE.getSource(), MelterBE.NUGGET_SIZE * 4))
                         .unlockedBy("has_quartz", has(Tags.Items.GEMS_QUARTZ)).save(p.withConditions(AllTags.present(AllTags.ROSE_QUARTZ)), SlagEmbers.loc("alloying/molten_rose_quartz"));
                 alloy(p, AllFluids.MOLTEN_BRONZE, 4, Tiers.HEATED, false, "bronze", fluid(AllFluids.MOLTEN_COPPER.getSource(), MelterBE.NUGGET_SIZE * 3), "tin", fluid(AllFluids.MOLTEN_TIN.getSource(), MelterBE.NUGGET_SIZE));
-                alloy(p, AllFluids.MOLTEN_BRASS, 2, Tiers.BLAZING, true, "brass", fluid(AllFluids.MOLTEN_COPPER.getSource(), MelterBE.NUGGET_SIZE), "zinc", fluid(AllFluids.MOLTEN_ZINC.getSource(), MelterBE.NUGGET_SIZE));
+                alloy(p, AllFluids.MOLTEN_BRASS, 2, Tiers.HEATED, true, "brass", fluid(AllFluids.MOLTEN_COPPER.getSource(), MelterBE.NUGGET_SIZE), "zinc", fluid(AllFluids.MOLTEN_ZINC.getSource(), MelterBE.NUGGET_SIZE));
                 alloy(p, AllFluids.MOLTEN_ELECTRUM, 2, Tiers.HEATED, false, "electrum", fluid(AllFluids.MOLTEN_GOLD.getSource(), MelterBE.NUGGET_SIZE), "silver", fluid(AllFluids.MOLTEN_SILVER.getSource(), MelterBE.NUGGET_SIZE));
                 AlloyingRecipeBuilder.create(AllFluids.MOLTEN_NETHERITE.getSource(), MelterBE.NUGGET_SIZE, fluid(AllFluids.MOLTEN_DEBRIS.getSource(), MelterBE.NUGGET_SIZE * 4), fluid(AllFluids.MOLTEN_GOLD.getSource(), MelterBE.NUGGET_SIZE * 4)).temperature(Tiers.BLAZING)
                         .unlockedBy("has_netherite_scrap", has(Items.NETHERITE_SCRAP)).save(p, SlagEmbers.loc("alloying/molten_netherite"));
@@ -138,7 +116,6 @@ public class AllBlocks {
                 create(p, "ingot", "copper", Items.COPPER_INGOT, AllFluids.MOLTEN_COPPER, MelterBE.INGOT_SIZE, AllTags.CAST_INGOTS);
                 create(p, "ingot", "gold", Items.GOLD_INGOT, AllFluids.MOLTEN_GOLD, MelterBE.INGOT_SIZE, AllTags.CAST_INGOTS);
                 create(p, "ingot", "iron", Items.IRON_INGOT, AllFluids.MOLTEN_IRON, MelterBE.INGOT_SIZE, AllTags.CAST_INGOTS);
-                create(p, "ingot", "rose_gold", AllItems.ROSE_GOLD_INGOT.get(), AllFluids.MOLTEN_ROSE_GOLD, MelterBE.INGOT_SIZE, AllTags.CAST_INGOTS);
                 create(p, "ingot", "netherite", Items.NETHERITE_INGOT, AllFluids.MOLTEN_NETHERITE, MelterBE.INGOT_SIZE, AllTags.CAST_INGOTS);
                 TableCastingRecipeBuilder.create(new ItemStack(Items.NETHERITE_SCRAP), AllFluids.MOLTEN_DEBRIS.getSource(), MelterBE.INGOT_SIZE, AllTags.CAST_INGOTS)
                         .unlockedBy("has_netherite_scrap", has(Items.NETHERITE_SCRAP)).save(p, SlagEmbers.loc("casting/table/netherite_scrap"));
@@ -160,7 +137,6 @@ public class AllBlocks {
 
                 create(p, "nugget", "gold", Items.GOLD_NUGGET, AllFluids.MOLTEN_GOLD, MelterBE.NUGGET_SIZE, AllTags.CAST_NUGGETS);
                 create(p, "nugget", "iron", Items.IRON_NUGGET, AllFluids.MOLTEN_IRON, MelterBE.NUGGET_SIZE, AllTags.CAST_NUGGETS);
-                create(p, "nugget", "rose_gold", AllItems.ROSE_GOLD_NUGGET.get(), AllFluids.MOLTEN_ROSE_GOLD, MelterBE.NUGGET_SIZE, AllTags.CAST_NUGGETS);
                 createTag(p, "nugget", "copper", AllFluids.MOLTEN_COPPER, MelterBE.NUGGET_SIZE, AllTags.CAST_NUGGETS);
                 createTag(p, "nugget", "netherite", AllFluids.MOLTEN_NETHERITE, MelterBE.NUGGET_SIZE, AllTags.CAST_NUGGETS);
 
@@ -199,10 +175,6 @@ public class AllBlocks {
                 createTag(p, "nugget", "bronze", AllFluids.MOLTEN_BRONZE, MelterBE.NUGGET_SIZE, AllTags.CAST_NUGGETS);
                 createTag(p, "dust", "bronze", AllFluids.MOLTEN_BRONZE, MelterBE.INGOT_SIZE, AllTags.CAST_DUSTS);
                 createTag(p, "rod", "bronze", AllFluids.MOLTEN_BRONZE, MelterBE.INGOT_SIZE / 2, AllTags.CAST_RODS);
-                createTag(p, "ingot", "cast_iron", AllFluids.MOLTEN_CAST_IRON, MelterBE.INGOT_SIZE, AllTags.CAST_INGOTS);
-                createTag(p, "nugget", "cast_iron", AllFluids.MOLTEN_CAST_IRON, MelterBE.NUGGET_SIZE, AllTags.CAST_NUGGETS);
-                createTag(p, "dust", "cast_iron", AllFluids.MOLTEN_CAST_IRON, MelterBE.INGOT_SIZE, AllTags.CAST_DUSTS);
-                createTag(p, "rod", "cast_iron", AllFluids.MOLTEN_CAST_IRON, MelterBE.INGOT_SIZE / 2, AllTags.CAST_RODS);
                 createTag(p, "ingot", "electrum", AllFluids.MOLTEN_ELECTRUM, MelterBE.INGOT_SIZE, AllTags.CAST_INGOTS);
                 createTag(p, "nugget", "electrum", AllFluids.MOLTEN_ELECTRUM, MelterBE.NUGGET_SIZE, AllTags.CAST_NUGGETS);
                 createTag(p, "dust", "electrum", AllFluids.MOLTEN_ELECTRUM, MelterBE.INGOT_SIZE, AllTags.CAST_DUSTS);
@@ -360,7 +332,6 @@ public class AllBlocks {
                 BasinCastingRecipeBuilder.create(Items.NETHERITE_BLOCK, 1, AllFluids.MOLTEN_NETHERITE.getSource(), MelterBE.BLOCK_SIZE).unlockedBy("has_block", has(AllTags.itemC("storage_blocks/netherite"))).save(p, SlagEmbers.loc("casting/basin/netherite_block"));
                 BasinCastingRecipeBuilder.create(Items.QUARTZ_BLOCK, 1, AllFluids.MOLTEN_QUARTZ.getSource(), MelterBE.SMALL_BLOCK_SIZE).unlockedBy("has_block", has(AllTags.QUARTZ_BLOCKS)).save(p, SlagEmbers.loc("casting/basin/quartz_block"));
                 BasinCastingRecipeBuilder.create(Items.REDSTONE_BLOCK, 1, AllFluids.MOLTEN_REDSTONE.getSource(), MelterBE.BLOCK_SIZE).unlockedBy("has_block", has(AllTags.itemC("storage_blocks/redstone"))).save(p, SlagEmbers.loc("casting/basin/redstone_block"));
-                BasinCastingRecipeBuilder.create(ROSE_GOLD_BLOCK.asItem(), 1, AllFluids.MOLTEN_ROSE_GOLD.getSource(), MelterBE.BLOCK_SIZE).unlockedBy("has_block", has(AllTags.itemC("storage_blocks/rose_gold"))).save(p, SlagEmbers.loc("casting/basin/rose_gold_block"));
 
                 BasinCastingRecipeBuilder.create(Items.OBSIDIAN, 1, AllFluids.MOLTEN_OBSIDIAN.getSource(), MelterBE.BLOCK_SIZE).unlockedBy("has_block", has(Tags.Items.OBSIDIANS)).save(p, SlagEmbers.loc("casting/basin/obsidian"));
 
@@ -374,7 +345,6 @@ public class AllBlocks {
                 createTagBlock(p, "aluminium", AllFluids.MOLTEN_ALUMINIUM);
                 createTagBlock(p, "brass", AllFluids.MOLTEN_BRASS);
                 createTagBlock(p, "bronze", AllFluids.MOLTEN_BRONZE);
-                createTagBlock(p, "cast_iron", AllFluids.MOLTEN_CAST_IRON);
                 createTagBlock(p, "electrum", AllFluids.MOLTEN_ELECTRUM);
                 createTagBlock(p, "invar", AllFluids.MOLTEN_INVAR);
                 createTagBlock(p, "lead", AllFluids.MOLTEN_LEAD);
@@ -414,9 +384,9 @@ public class AllBlocks {
             .recipe((c, p) -> {
                 ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get(), 1)
                         .pattern("AAA")
-                        .pattern("RDR")
+                        .pattern("CDC")
                         .pattern("AAA")
-                        .define('A', AllTags.itemC("ingots/deep_alloy")).define('R', AllTags.itemC("ingots/rose_gold")).define('D', DRAIN.get())
+                        .define('A', AllTags.itemC("ingots/deep_alloy")).define('C', AllTags.itemC("ingots/copper")).define('D', DRAIN.get())
                         .unlockedBy("has_deep_alloy", has(AllTags.itemC("ingots/deep_alloy"))).save(p, SlagEmbers.loc("crafting/" + c.getName()));
 
                 MeltingRecipeBuilder.create(p, AllFluids.MOLTEN_IRON.getSource(), MelterBE.INGOT_SIZE, Items.LODESTONE);
@@ -453,7 +423,6 @@ public class AllBlocks {
                 ingotMeltable(p, "netherite", AllFluids.MOLTEN_NETHERITE.getSource(), Tags.Items.STORAGE_BLOCKS_NETHERITE, Tags.Items.INGOTS_NETHERITE, AllTags.itemC("nuggets/netherite"));
                 oreMeltable(p, "ancient_debris", AllFluids.MOLTEN_DEBRIS.getSource(), null, Tags.Items.ORES_NETHERITE_SCRAP, null);
                 MeltingRecipeBuilder.create(p, AllFluids.MOLTEN_DEBRIS.getSource(), MelterBE.INGOT_SIZE, Items.NETHERITE_SCRAP);
-                ingotMeltable(p, "rose_gold", AllFluids.MOLTEN_ROSE_GOLD.getSource(), AllTags.itemC("storage_blocks/rose_gold"), AllTags.itemC("ingots/rose_gold"), AllTags.itemC("nuggets/rose_gold"));
 
                 oreMeltable(p, "raw_copper", AllFluids.MOLTEN_COPPER.getSource(), Tags.Items.STORAGE_BLOCKS_RAW_COPPER, AllTags.COPPER_RAW_MATERIALS, null);
                 oreMeltable(p, "raw_iron", AllFluids.MOLTEN_IRON.getSource(), Tags.Items.STORAGE_BLOCKS_RAW_IRON, AllTags.IRON_RAW_MATERIALS, null);
@@ -478,7 +447,6 @@ public class AllBlocks {
                 compatMeltable(p, "aluminium", AllFluids.MOLTEN_ALUMINIUM.getSource(), true);
                 compatMeltable(p, "brass", AllFluids.MOLTEN_BRASS.getSource(), false);
                 compatMeltable(p, "bronze", AllFluids.MOLTEN_BRONZE.getSource(), false);
-                compatMeltable(p, "cast_iron", AllFluids.MOLTEN_CAST_IRON.getSource(), false);
                 compatMeltable(p, "electrum", AllFluids.MOLTEN_ELECTRUM.getSource(), false);
                 compatMeltable(p, "invar", AllFluids.MOLTEN_INVAR.getSource(), false);
                 compatMeltable(p, "lead", AllFluids.MOLTEN_LEAD.getSource(), true);

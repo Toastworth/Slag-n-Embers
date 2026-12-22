@@ -36,9 +36,6 @@
     { "type": "single", "resource": "slag:fluid/molten_redstone_flow" },
     { "type": "single", "resource": "slag:fluid/molten_redstone_still" },
 
-    { "type": "single", "resource": "slag:fluid/molten_rose_gold_flow" },
-    { "type": "single", "resource": "slag:fluid/molten_rose_gold_still" },
-
     { "type": "single", "resource": "slag:fluid/molten_aluminium_flow" },
     { "type": "single", "resource": "slag:fluid/molten_aluminium_still" },
 
@@ -47,9 +44,6 @@
 
     { "type": "single", "resource": "slag:fluid/molten_bronze_flow" },
     { "type": "single", "resource": "slag:fluid/molten_bronze_still" },
-
-    { "type": "single", "resource": "slag:fluid/molten_cast_iron_flow" },
-    { "type": "single", "resource": "slag:fluid/molten_cast_iron_still" },
 
     { "type": "single", "resource": "slag:fluid/molten_electrum_flow" },
     { "type": "single", "resource": "slag:fluid/molten_electrum_still" },

@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/inner_stairs",
-  "textures": {
-    "bottom": "slag:block/deep_alloy_bricks",
-    "side": "slag:block/deep_alloy_bricks",
-    "top": "slag:block/deep_alloy_bricks"
-  }
-}

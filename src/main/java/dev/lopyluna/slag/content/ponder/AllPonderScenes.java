@@ -197,11 +197,11 @@ public class AllPonderScenes {
 
         scene.overlay().showText(70).text("When the Crucible is hot enough, fluids that make an alloy will mix on their own").pointAt(util.vector().blockSurface(util.grid().at(2, 2, 2), Direction.EAST)).placeNearTarget().attachKeyFrame();
         scene.idle(20);
-        fill(scene, ctrl, 20, part(AllFluids.MOLTEN_ROSE_GOLD, 0.14f), part(AllFluids.MOLTEN_GOLD, 0.13f), part(AllFluids.MOLTEN_COPPER, 0.13f));
+        fill(scene, ctrl, 20, part(AllFluids.MOLTEN_BRASS, 0.14f), part(AllFluids.MOLTEN_ZINC, 0.13f), part(AllFluids.MOLTEN_COPPER, 0.13f));
         scene.idle(20);
-        fill(scene, ctrl, 20, part(AllFluids.MOLTEN_ROSE_GOLD, 0.28f), part(AllFluids.MOLTEN_GOLD, 0.06f), part(AllFluids.MOLTEN_COPPER, 0.06f));
+        fill(scene, ctrl, 20, part(AllFluids.MOLTEN_BRASS, 0.28f), part(AllFluids.MOLTEN_ZINC, 0.06f), part(AllFluids.MOLTEN_COPPER, 0.06f));
         scene.idle(20);
-        fill(scene, ctrl, 20, part(AllFluids.MOLTEN_ROSE_GOLD, 0.4f));
+        fill(scene, ctrl, 20, part(AllFluids.MOLTEN_BRASS, 0.4f));
         scene.idle(40);
 
         var side = util.vector().blockSurface(util.grid().at(2, 3, 2), Direction.EAST).add(0, -0.5, -0.5);
@@ -413,7 +413,7 @@ public class AllPonderScenes {
     }
 
     private static ItemStack ingotMold() {
-        var mold = AllItems.CAST_IRON_MOLD.asStack();
+        var mold = AllItems.TERRACOTTA_MOLD.asStack();
         mold.set(AllDataComponents.CAST_TYPE, AllTags.CAST_INGOTS);
         return mold;
     }

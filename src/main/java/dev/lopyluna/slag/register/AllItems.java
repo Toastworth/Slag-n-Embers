@@ -3,11 +3,7 @@ package dev.lopyluna.slag.register;
 import com.tterrag.registrate.providers.RegistrateItemModelProvider;
 import com.tterrag.registrate.util.entry.ItemEntry;
 import dev.lopyluna.slag.SlagEmbers;
-import dev.lopyluna.slag.content.blocks.casting.CastItem;
-import dev.lopyluna.slag.content.blocks.melter.MelterBE;
 import dev.lopyluna.slag.content.datagen.DualCookingRecipeBuilder;
-import dev.lopyluna.slag.content.datagen.MeltingRecipeBuilder;
-import dev.lopyluna.slag.content.datagen.TableCastingRecipeBuilder;
 import dev.lopyluna.slag.content.items.dynamic_mold.DynamicMoldItem;
 import net.createmod.catnip.data.Iterate;
 import net.minecraft.data.recipes.RecipeCategory;
@@ -43,19 +39,8 @@ public class AllItems {
                     .requires(ItemTags.TERRACOTTA).unlockedBy("has_terracotta", has(ItemTags.TERRACOTTA)).save(p, SlagEmbers.loc("crafting/" + c.getName())))
             .model((c, p) -> moldModels(c.getName(), p)).tag(AllTags.MOLDS_REUSABLE)
             .register();
-    public static final ItemEntry<DynamicMoldItem> CAST_IRON_MOLD = REG.item("cast_iron_mold", p -> new DynamicMoldItem(p, true, 0))
-            .recipe((c, p) -> {
-                TableCastingRecipeBuilder.create(c.get(), AllFluids.MOLTEN_CAST_IRON.getSource(), MelterBE.INGOT_SIZE)
-                        .castItem(CastItem.imprint(Ingredient.of(AllTags.IMPRINTABLE)))
-                        .unlockedBy("has_cast_iron", has(AllTags.itemC("ingots/cast_iron"))).save(p, SlagEmbers.loc("casting/table/cast_iron_mold"));
 
-                MeltingRecipeBuilder.create(AllFluids.MOLTEN_CAST_IRON.getSource(), MelterBE.INGOT_SIZE, c.get())
-                        .unlockedBy("has_mold", has(c.get())).save(p, SlagEmbers.loc("melting/cast_iron_mold"));
-            })
-            .model((c, p) -> moldModels(c.getName(), p)).tag(AllTags.MOLDS_REUSABLE)
-            .register();
-
-    public static final List<ItemEntry<DynamicMoldItem>> MOLDS = List.of(SANDSTONE_MOLD, TERRACOTTA_MOLD, CAST_IRON_MOLD);
+    public static final List<ItemEntry<DynamicMoldItem>> MOLDS = List.of(SANDSTONE_MOLD, TERRACOTTA_MOLD);
 
     private static void moldModels(String name, RegistrateItemModelProvider p) {
         var castTypes = new ArrayList<>(List.of("balls", "dusts", "gems", "ingots", "nuggets", "rods", "plates"));
@@ -66,39 +51,6 @@ public class AllItems {
         p.withExistingParent("item/cutout/" + name, "item/generated").texture("layer0", SlagEmbers.loc("item/cutout/" + name));
         p.withExistingParent(name, "item/generated").texture("layer0", SlagEmbers.loc("item/" + name));
     }
-
-    public static final ItemEntry<Item> CAST_IRON_INGOT = REG.item("cast_iron_ingot", Item::new)
-            .recipe((c, p) -> {
-                compressible9x(c, p, Ingredient.of(AllTags.itemC("ingots/cast_iron")), Ingredient.of(AllTags.itemC("storage_blocks/cast_iron")), c.get(), AllBlocks.CAST_IRON_BLOCK);
-                DualCookingRecipeBuilder.create(RecipeCategory.MISC, c.get(), AllTags.itemC("ingots/iron"), Items.CHARCOAL, 1.4f)
-                        .unlockedBy("has_iron", has(AllTags.itemC("ingots/iron")))
-                        .save(p, SlagEmbers.loc("double_smelting/" + c.getName()));
-            })
-            .tag(AllTags.itemC("ingots/cast_iron"), AllTags.itemC("ingots"), ItemTags.BEACON_PAYMENT_ITEMS)
-            .register();
-    public static final ItemEntry<Item> CAST_IRON_NUGGET = REG.item("cast_iron_nugget", Item::new)
-            .recipe((c, p) -> compressible9x(c, p,
-                    Ingredient.of(AllTags.itemC("nuggets/cast_iron")), Ingredient.of(AllTags.itemC("ingots/cast_iron")),
-                    c.get(), CAST_IRON_INGOT))
-            .tag(AllTags.itemC("nuggets/cast_iron"), AllTags.itemC("nuggets"))
-            .register();
-
-    public static final ItemEntry<Item> ROSE_GOLD_INGOT = REG.item("rose_gold_ingot", Item::new)
-            .recipe((c, p) -> {
-                compressible9x(c, p, Ingredient.of(AllTags.itemC("ingots/rose_gold")), Ingredient.of(AllTags.itemC("storage_blocks/rose_gold")), c.get(), AllBlocks.ROSE_GOLD_BLOCK);
-                DualCookingRecipeBuilder.create(RecipeCategory.MISC, c.get(), 2, AllTags.itemC("ingots/copper"), AllTags.itemC("ingots/gold"), 1.4f)
-                        .unlockedBy("has_copper", has(AllTags.itemC("ingots/copper")))
-                        .save(p, SlagEmbers.loc("double_smelting/" + c.getName()));
-            })
-            .tag(AllTags.itemC("ingots/rose_gold"), AllTags.itemC("ingots"), ItemTags.BEACON_PAYMENT_ITEMS)
-            .register();
-    public static final ItemEntry<Item> ROSE_GOLD_NUGGET = REG.item("rose_gold_nugget", Item::new)
-            .recipe((c, p) -> compressible9x(c, p,
-                    Ingredient.of(AllTags.itemC("nuggets/rose_gold")), Ingredient.of(AllTags.itemC("ingots/rose_gold")),
-                    c.get(), ROSE_GOLD_INGOT))
-            .tag(AllTags.itemC("nuggets/rose_gold"), AllTags.itemC("nuggets"))
-            .register();
-
 
     public static final ItemEntry<Item> DEEP_ALLOY = REG.item("deep_alloy", Item::new)
             .recipe((c, p) -> {

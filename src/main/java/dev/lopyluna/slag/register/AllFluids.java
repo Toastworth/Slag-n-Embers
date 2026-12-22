@@ -85,8 +85,6 @@ public class AllFluids {
             newMoltenFluid(REG, "Quartz", () -> 0xD9D1C3).register();
     public static final FluidEntry<LavaLikeFluid.Flowing> MOLTEN_REDSTONE =
             newMoltenFluid(REG, "Redstone", () -> 0x910F04).register();
-    public static final FluidEntry<LavaLikeFluid.Flowing> MOLTEN_ROSE_GOLD =
-            newMoltenFluid(REG, "Rose Gold", () -> 0xEBAFB6).register();
 
     public static final FluidEntry<LavaLikeFluid.Flowing> MOLTEN_ALUMINIUM =
             compatFluid(REG, "Aluminium", () -> 0xBDB6B8);
@@ -94,8 +92,6 @@ public class AllFluids {
             compatFluid(REG, "Brass", () -> 0xDDB878);
     public static final FluidEntry<LavaLikeFluid.Flowing> MOLTEN_BRONZE =
             compatFluid(REG, "Bronze", () -> 0xC88556);
-    public static final FluidEntry<LavaLikeFluid.Flowing> MOLTEN_CAST_IRON =
-            compatFluid(REG, "Cast Iron", () -> 0x414143);
     public static final FluidEntry<LavaLikeFluid.Flowing> MOLTEN_ELECTRUM =
             compatFluid(REG, "Electrum", () -> 0xE1C382);
     public static final FluidEntry<LavaLikeFluid.Flowing> MOLTEN_INVAR =
