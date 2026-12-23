@@ -79,6 +79,7 @@ public class MelterBE extends SmartBlockEntity implements MenuProvider {
 
     private int litTime;
     private int litDuration;
+    private float litTimeAccumulator;
 
     private static final int SYNC_RATE = 8;
     protected int syncCooldown;
@@ -163,8 +164,15 @@ public class MelterBE extends SmartBlockEntity implements MenuProvider {
             return;
         }
 
-        if (litTime > 0) --litTime;
         melting = tickRecipe(server);
+
+        if (litTime > 0) {
+            litTimeAccumulator += speed;
+            while (litTimeAccumulator > 1.0f) {
+                litTime -= 4;
+                litTimeAccumulator -= 1.0f;
+            }
+        }
 
         if (behind == null) {
             var facing = getBlockState().getValue(MelterBlock.FACING);
