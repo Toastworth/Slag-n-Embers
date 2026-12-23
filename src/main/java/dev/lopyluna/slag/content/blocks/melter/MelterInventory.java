@@ -18,6 +18,7 @@ public class MelterInventory extends DirtyInventory<MelterBE> {
     @Override
     public boolean isItemValid(int slot, @Nonnull ItemStack stack) {
         if (slot == MelterBE.FUEL) return stack.getBurnTime(AllRecipes.MELTING.get()) > 0;
+        if (stack.getBurnTime(AllRecipes.MELTING.get()) > 0 && !be.canMelt(stack)) return false;
         return super.isItemValid(slot, stack);
     }
 

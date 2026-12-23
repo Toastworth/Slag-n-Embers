@@ -286,10 +286,10 @@ public class MelterBE extends SmartBlockEntity implements MenuProvider {
         return fuel.isEmpty() ? 0 : fuel.getBurnTime(AllRecipes.MELTING.get());
     }
 
-    /**
-     * Lights the melter by consuming fuel from the fuel slot. Only lights up when there
-     * is something worth melting, so fuel doesn't go to waste. Returns whether the melter is lit.
-     */
+    public boolean canMelt(ItemStack stack) {
+        return level != null && quickCheck.getRecipeFor(new SingleRecipeInput(stack), level).isPresent();
+    }
+
     private boolean burnFuel(MeltingRecipe recipe, CrucibleTank tank, Level level) {
         if (isLit()) return true;
         var fuel = itemInventory.getItem(FUEL);
