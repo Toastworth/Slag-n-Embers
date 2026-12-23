@@ -30,17 +30,24 @@ public class AllItems {
     private static final List<ResourceKey<TrimMaterial>> VANILLA_TRIM_MATERIALS = List.of(TrimMaterials.QUARTZ, TrimMaterials.IRON, TrimMaterials.NETHERITE, TrimMaterials.REDSTONE, TrimMaterials.COPPER, TrimMaterials.GOLD, TrimMaterials.EMERALD, TrimMaterials.DIAMOND, TrimMaterials.LAPIS, TrimMaterials.AMETHYST);
 
     public static final ItemEntry<DynamicMoldItem> SANDSTONE_MOLD = REG.item("sandstone_mold", DynamicMoldItem::new)
-            .recipe((c, p) -> ShapelessRecipeBuilder.shapeless(RecipeCategory.TOOLS, c.get(), 4)
+            .recipe((c, p) -> ShapelessRecipeBuilder.shapeless(RecipeCategory.TOOLS, c.get(), 1)
                     .requires(Tags.Items.SANDSTONE_UNCOLORED_BLOCKS).unlockedBy("has_sandstone", has(Tags.Items.SANDSTONE_UNCOLORED_BLOCKS)).save(p, SlagEmbers.loc("crafting/" + c.getName())))
             .model((c, p) -> moldModels(c.getName(), p)).tag(AllTags.MOLDS_SINGLE)
             .register();
     public static final ItemEntry<DynamicMoldItem> TERRACOTTA_MOLD = REG.item("terracotta_mold", p -> new DynamicMoldItem(p, false, TERRACOTTA_MOLD_USES))
-            .recipe((c, p) -> ShapelessRecipeBuilder.shapeless(RecipeCategory.TOOLS, c.get(), 2)
+            .recipe((c, p) -> ShapelessRecipeBuilder.shapeless(RecipeCategory.TOOLS, c.get(), 1)
                     .requires(ItemTags.TERRACOTTA).unlockedBy("has_terracotta", has(ItemTags.TERRACOTTA)).save(p, SlagEmbers.loc("crafting/" + c.getName())))
             .model((c, p) -> moldModels(c.getName(), p)).tag(AllTags.MOLDS_REUSABLE)
             .register();
 
-    public static final List<ItemEntry<DynamicMoldItem>> MOLDS = List.of(SANDSTONE_MOLD, TERRACOTTA_MOLD);
+    public static final ItemEntry<DynamicMoldItem> CAST_IRON_MOLD = REG.item("cast_iron_mold", p -> new DynamicMoldItem(p, false, 0))
+            .recipe((c, p) -> ShapelessRecipeBuilder.shapeless(RecipeCategory.TOOLS, c.get(), 1)
+                    .requires(AllTags.itemC("ingots/deep_alloy")).unlockedBy("has_deep_alloy", has(AllTags.itemC("ingots/deep_alloy"))).save(p, SlagEmbers.loc("crafting/" + c.getName())))
+            .model((c, p) -> moldModels(c.getName(), p)).tag(AllTags.MOLDS_REUSABLE)
+            .register();
+
+    public static final List<ItemEntry<DynamicMoldItem>> MOLDS = List.of(SANDSTONE_MOLD, TERRACOTTA_MOLD, CAST_IRON_MOLD);
+
 
     private static void moldModels(String name, RegistrateItemModelProvider p) {
         var castTypes = new ArrayList<>(List.of("balls", "dusts", "gems", "ingots", "nuggets", "rods", "plates"));

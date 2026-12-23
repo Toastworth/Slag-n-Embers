@@ -130,6 +130,7 @@ public class EmbersJEI implements IModPlugin {
         registration.addRecipeCatalyst(AllBlocks.TABLE, EmbersRecipesJEI.TABLE_CASTING.get());
         registration.addRecipeCatalyst(AllItems.SANDSTONE_MOLD, EmbersRecipesJEI.TABLE_CASTING.get());
         registration.addRecipeCatalyst(AllItems.TERRACOTTA_MOLD, EmbersRecipesJEI.TABLE_CASTING.get());
+        registration.addRecipeCatalyst(AllItems.CAST_IRON_MOLD, EmbersRecipesJEI.TABLE_CASTING.get());
         registration.addRecipeCatalyst(AllBlocks.BASIN, EmbersRecipesJEI.BASIN_CASTING.get());
         registration.addRecipeCatalyst(AllBlocks.CRUCIBLE, EmbersRecipesJEI.ALLOYING.get());
         registration.addRecipeCatalyst(AllBlocks.MELTER, EmbersRecipesJEI.HEATING);
@@ -179,6 +180,7 @@ public class EmbersJEI implements IModPlugin {
     public void registerItemSubtypes(ISubtypeRegistration reg) {
         reg.registerSubtypeInterpreter(AllItems.SANDSTONE_MOLD.get(), EmbersSubtypeInterpreters.MOLD_INSTANCE);
         reg.registerSubtypeInterpreter(AllItems.TERRACOTTA_MOLD.get(), EmbersSubtypeInterpreters.MOLD_INSTANCE);
+        reg.registerSubtypeInterpreter(AllItems.CAST_IRON_MOLD.get(), EmbersSubtypeInterpreters.MOLD_INSTANCE);
     }
 
     @Override

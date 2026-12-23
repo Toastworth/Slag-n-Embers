@@ -413,7 +413,7 @@ public class AllPonderScenes {
     }
 
     private static ItemStack ingotMold() {
-        var mold = AllItems.TERRACOTTA_MOLD.asStack();
+        var mold = AllItems.CAST_IRON_MOLD.asStack();
         mold.set(AllDataComponents.CAST_TYPE, AllTags.CAST_INGOTS);
         return mold;
     }
