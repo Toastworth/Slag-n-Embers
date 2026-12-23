@@ -186,7 +186,7 @@ public class MeltingCategory extends AbstractRecipeCategory<RecipeHolder<Melting
         var total = 0;
         for (var fluid : recipe.getOutputs()) total += fluid.getAmount();
         builder.addAnimatedRecipeArrow(MelterBE.meltingTicks(total, recipe.duration, recipe.speed)).setPosition(49, 17);
-        builder.addAnimatedRecipeFlame(999999).setPosition(21, 20);
+        builder.addAnimatedRecipeFlame(300).setPosition(21, 20);
     }
 
 

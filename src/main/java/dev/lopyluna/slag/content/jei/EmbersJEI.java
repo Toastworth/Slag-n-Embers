@@ -119,7 +119,7 @@ public class EmbersJEI implements IModPlugin {
     @Override
     public void registerRecipeTransferHandlers(IRecipeTransferRegistration registration) {
         registration.addRecipeTransferHandler(ForgeMenu.class, AllMenuTypes.FORGE.get(), EmbersRecipesJEI.DOUBLE_SMELTING.get(), 0, 2, 4, 36);
-        registration.addRecipeTransferHandler(MelterMenu.class, AllMenuTypes.MELTER.get(), EmbersRecipesJEI.MELTING.get(), 0, 1, 1, 36);
+        registration.addRecipeTransferHandler(MelterMenu.class, AllMenuTypes.MELTER.get(), EmbersRecipesJEI.MELTING.get(), 0, 1, 2, 36);
     }
 
     @Override

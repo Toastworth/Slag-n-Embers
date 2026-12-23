@@ -57,8 +57,11 @@ public class MelterScreen extends AbstractContainerScreen<MelterMenu> {
         RenderSystem.disableBlend();
         p.popPose();
 
+        if (menu.isLit()) {
+            int prog = Mth.ceil(menu.getLitProgress() * 13.0F) + 1;
+            graphics.blit(TEXTURE, leftPos + 57, topPos + 36 + 14 - prog, 176, 14 - prog, 14, prog);
+        }
         var data = menu.data;
-        if (data.get(2) != 0) graphics.blit(TEXTURE, leftPos + 57, topPos + 36, 176, 0, 14, 14);
         var target = data.get(1);
         if (target <= 0) return;
         int cook = Math.min(24, Mth.ceil(data.get(0) * 24.0F / target));
@@ -74,9 +77,9 @@ public class MelterScreen extends AbstractContainerScreen<MelterMenu> {
         var stack = menu.getBelowStack();
         if (!stack.isEmpty()) {
             var heatable = menu.be != null && menu.be.heat.hot;
-            var l = leftPos + 56;
+            var l = leftPos + 45;
             var t = topPos + 54;
-            if (heatable) gui.blit(TEXTURE, leftPos + 54, topPos + 52, 176, 31, 20, 20);
+            if (heatable) gui.blit(TEXTURE, leftPos + 43, topPos + 52, 176, 31, 20, 20);
             renderFakeSlot(gui, stack, l, t, heatable ? "✔" : "↓", this.imageWidth, this.font);
             if (mouseX >= l && mouseX < l + 18 && mouseY >= t && mouseY < t + 18) {
                 ingredient = stack;

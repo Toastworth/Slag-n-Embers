@@ -6,8 +6,13 @@ import dev.lopyluna.slag.content.utils.ShapeUtils;
 import dev.lopyluna.slag.register.AllBETypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -22,6 +27,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -35,6 +41,8 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @ParametersAreNonnullByDefault
 public class MelterBlock extends SmartBlock<MelterBE> {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final BooleanProperty LIT = BlockStateProperties.LIT;
+
     public static final MapCodec<MelterBlock> CODEC = simpleCodec(MelterBlock::new);
     public static final VoxelShape SHAPE = ShapeUtils.shape(0, 0, 0, 16, 4, 16)
             .add(0, 0, 0, 16, 16, 3).add(0, 0, 13, 16, 16, 16)
@@ -42,17 +50,67 @@ public class MelterBlock extends SmartBlock<MelterBE> {
 
     public MelterBlock(Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
+        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, LIT);
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
         return defaultBlockState().setValue(FACING, blockPlaceContext.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    public void stepOn(Level pLevel, BlockPos pPos, BlockState pState, Entity pEntity) {
+        if (pLevel.random.nextDouble() < 0.2D && pState.getValue(LIT) && !pEntity.isSteppingCarefully() && pEntity instanceof LivingEntity living && living.getHealth() > 1.0F) pEntity.hurt(pLevel.damageSources().hotFloor(), 1.0F);
+        super.stepOn(pLevel, pPos, pState, pEntity);
+    }
+
+    @Override
+    public void animateTick(BlockState pState, Level pLevel, BlockPos pPos, RandomSource pRandom) {
+        if (pState.getValue(LIT)) {
+            double d0 = pPos.getX() + 0.5D;
+            double d1 = pPos.getY();
+            double d2 = pPos.getZ() + 0.5D;
+
+            if (pRandom.nextDouble() < 0.1D) {
+                pLevel.playLocalSound(d0, d1 + (10.0D / 16.0D), d2, SoundEvents.FURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 0.75F, 0.95F, false);
+                pLevel.playLocalSound(d0, d1 + (10.0D / 16.0D), d2, SoundEvents.SMOKER_SMOKE, SoundSource.BLOCKS, 0.75F, 0.95F, false);
+            }
+
+            var direction = pState.getValue(FACING);
+            var axis = direction.getAxis();
+
+            double d4 = pRandom.nextDouble() * 0.6D - 0.3D;
+            double d5 = axis == Direction.Axis.Z ? (double) direction.getStepZ() * 0.5D : d4;
+            double d6 = pRandom.nextDouble() * (2.5D / 16.0D);
+            double d7 = axis == Direction.Axis.X ? (double) direction.getStepX() * 0.5D : d4;
+
+            double d8 = axis == Direction.Axis.Z ? (double) direction.getStepZ() * -0.5D : d4;
+            double d9 = axis == Direction.Axis.X ? (double) direction.getStepX() * -0.5D : d4;
+
+            double d10 = axis == Direction.Axis.X ? (double) direction.getStepX() * 0.5D : d4;
+            double d11 = axis == Direction.Axis.Z ? (double) direction.getStepZ() * 0.5D : d4;
+
+
+            pLevel.addParticle(ParticleTypes.SMOKE, d0 + d5, d1 + (8.5D / 16.0D) + d6, d2 + d7, 0.0D, 0.0D, 0.0D);
+            pLevel.addParticle(ParticleTypes.SMOKE, d0 + d5, d1 + (8.5D / 16.0D) + d6, d2 + d7, 0.0D, 0.0D, 0.0D);
+            pLevel.addParticle(ParticleTypes.FLAME, d0 + d5, d1 + (8.5D / 16.0D) + d6, d2 + d7, 0.0D, 0.0D, 0.0D);
+            pLevel.addParticle(ParticleTypes.SMOKE, d0 + d8, d1 + (8.5D / 16.0D) + d6, d2 + d9, 0.0D, 0.0D, 0.0D);
+            pLevel.addParticle(ParticleTypes.SMOKE, d0 + d8, d1 + (8.5D / 16.0D) + d6, d2 + d9, 0.0D, 0.0D, 0.0D);
+            pLevel.addParticle(ParticleTypes.FLAME, d0 + d8, d1 + (8.5D / 16.0D) + d6, d2 + d9, 0.0D, 0.0D, 0.0D);
+
+            pLevel.addParticle(ParticleTypes.SMOKE, d0 + d10, d1 + (10.0D / 16.0D) + d6, d2 + d11, 0.0D, 0.0D, 0.0D);
+            pLevel.addParticle(ParticleTypes.SMOKE, d0 + d10, d1 + (10.0D / 16.0D) + d6, d2 + d11, 0.0D, 0.0D, 0.0D);
+            pLevel.addParticle(ParticleTypes.FLAME, d0 + d10, d1 + (10.0D / 16.0D) + d6, d2 + d11, 0.0D, 0.0D, 0.0D);
+
+            pLevel.addParticle(ParticleTypes.SMOKE, d0 + (d4 / 0.9), d1 + 1.1D, d2 + (d4 / 0.9), 0.0D, 0.0D, 0.0D);
+            pLevel.addParticle(ParticleTypes.SMOKE, d0 + (d4 / 0.9), d1 + 1.1D, d2 + (d4 / 0.9), 0.0D, 0.0D, 0.0D);
+            pLevel.addParticle(ParticleTypes.FLAME, d0 + (d4 / 0.9), d1 + 1.1D, d2 + (d4 / 0.9), 0.0D, 0.0D, 0.0D);
+        }
     }
 
     @Override

@@ -38,7 +38,7 @@ public class MelterRenderer extends SafeBlockEntityRenderer<MelterBE> {
         else level = fluidLevel.getValue(pt);
         var inv = be.getItemInventory();
         if (inv == null || inv.isEmpty()) return;
-        var item = inv.getFirstItem();
+        var item = inv.getItem(MelterBE.INPUT);
         if (item.isEmpty()) return;
 
         var angle = AnimationTickHolder.getRenderTime(be.getLevel()) * 0.1f;

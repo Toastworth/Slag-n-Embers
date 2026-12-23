@@ -1,6 +1,7 @@
 package dev.lopyluna.slag.content.blocks.melter;
 
 import dev.lopyluna.slag.content.blocks.crucible.CrucibleTank;
+import dev.lopyluna.slag.content.blocks.forge.ForgeBlock;
 import dev.lopyluna.slag.content.blocks.melter.client.MelterMenu;
 import dev.lopyluna.slag.content.blocks.multiblock.LerpedFloat;
 import dev.lopyluna.slag.content.blocks.smart.BlockEntityBehaviour;
@@ -51,6 +52,8 @@ public class MelterBE extends SmartBlockEntity implements MenuProvider {
     public static final int SHARD_SIZE = 18; //GEM NUGGET | 1:36
     public static final int NUGGET_SIZE = 8; //INGOT NUGGET | 1:81
     public static final int CAPACITY = 4000;
+    public static final int INPUT = 0;
+    public static final int FUEL = 1;
 
     private final RecipeManager.CachedCheck<SingleRecipeInput, MeltingRecipe> quickCheck;
 
@@ -74,6 +77,9 @@ public class MelterBE extends SmartBlockEntity implements MenuProvider {
     private int meltingTotal;
     private float speed;
 
+    private int litTime;
+    private int litDuration;
+
     private static final int SYNC_RATE = 8;
     protected int syncCooldown;
     protected boolean queuedSync;
@@ -90,7 +96,10 @@ public class MelterBE extends SmartBlockEntity implements MenuProvider {
             return switch (index) {
                 case 0 -> (int) meltingProgress;
                 case 1 -> meltingTarget;
-                default -> melting ? 1 : 0;
+                case 2 -> melting ? 1 : 0;
+                case 3 -> litTime;
+                case 4 -> litDuration;
+                default -> 0;
             };
         }
 
@@ -99,14 +108,14 @@ public class MelterBE extends SmartBlockEntity implements MenuProvider {
 
         @Override
         public int getCount() {
-            return 3;
+            return 5;
         }
     };
 
     public MelterBE(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
         this.quickCheck = RecipeManager.createCheck(AllRecipes.MELTING.get());
-        itemInventory = new MelterInventory(1, this);
+        itemInventory = new MelterInventory(2, this);
         tankInventory = createInventory();
         forceFluidLevelUpdate = true;
 
@@ -131,6 +140,9 @@ public class MelterBE extends SmartBlockEntity implements MenuProvider {
 
     @Override
     public void tick() {
+        boolean previouslyLit = isLit();
+        boolean hasChanged = false;
+
         super.tick();
         if (syncCooldown > 0) {
             syncCooldown--;
@@ -146,9 +158,13 @@ public class MelterBE extends SmartBlockEntity implements MenuProvider {
 
         if (level == null || (level.isClientSide && !isVirtual())) return;
 
-        melting = tickRecipe(level);
+        if (!(level instanceof ServerLevel server)) {
+            melting = tickRecipe(level);
+            return;
+        }
 
-        if (!(level instanceof ServerLevel server)) return;
+        if (litTime > 0) --litTime;
+        melting = tickRecipe(server);
 
         if (behind == null) {
             var facing = getBlockState().getValue(MelterBlock.FACING);
@@ -165,6 +181,14 @@ public class MelterBE extends SmartBlockEntity implements MenuProvider {
 
         if (!behindMelter && pour(behind.getCapability())) return;
         pour(below.getCapability());
+
+        if (previouslyLit != isLit()) {
+            hasChanged = true;
+            setBlockState(getBlockState().setValue(ForgeBlock.LIT, isLit()));
+            level.setBlock(getBlockPos(), getBlockState(), 3);
+        }
+
+        if (hasChanged) setChanged(level, getBlockPos(), getBlockState());
     }
 
     @Override
@@ -218,6 +242,10 @@ public class MelterBE extends SmartBlockEntity implements MenuProvider {
                 notMelting();
                 return false;
             }
+            if (level instanceof ServerLevel && !burnFuel(recipe, tank, level)) {
+                notMelting();
+                return false;
+            }
             meltingTarget = meltingTicks(meltingTotal, recipe.duration, recipe.speed);
             if (meltingTarget > meltingProgress) {
                 meltingProgress += speed;
@@ -248,6 +276,36 @@ public class MelterBE extends SmartBlockEntity implements MenuProvider {
 
     public void notMelting() {
         if (meltingProgress > 0) meltingProgress = Math.max(0, meltingProgress - 1);
+    }
+
+    public boolean isLit() {
+        return litTime > 0;
+    }
+
+    public int getBurnDuration(ItemStack fuel) {
+        return fuel.isEmpty() ? 0 : fuel.getBurnTime(AllRecipes.MELTING.get());
+    }
+
+    /**
+     * Lights the melter by consuming fuel from the fuel slot. Only lights up when there
+     * is something worth melting, so fuel doesn't go to waste. Returns whether the melter is lit.
+     */
+    private boolean burnFuel(MeltingRecipe recipe, CrucibleTank tank, Level level) {
+        if (isLit()) return true;
+        var fuel = itemInventory.getItem(FUEL);
+        var burn = getBurnDuration(fuel);
+        if (burn <= 0) return false;
+        var filling = getTotalAmount(recipe.getResultFluids(level.registryAccess()));
+        if (filling > tank.getSpace()) return false;
+        litTime = burn;
+        litDuration = burn;
+        if (fuel.hasCraftingRemainingItem()) itemInventory.setItem(FUEL, fuel.getCraftingRemainingItem());
+        else {
+            fuel.shrink(1);
+            if (fuel.isEmpty()) itemInventory.setItem(FUEL, fuel.getCraftingRemainingItem());
+        }
+        setChanged();
+        return true;
     }
 
     public void updateHeat() {
@@ -338,7 +396,9 @@ public class MelterBE extends SmartBlockEntity implements MenuProvider {
         heat = Heat.read(tag);
         meltingProgress = tag.getFloat("MeltingProgress");
         melting = tag.getBoolean("Melting");
+        litTime = tag.getInt("LitTime");
         itemInventory.load(tag, registries);
+        litDuration = getBurnDuration(itemInventory.getItem(FUEL));
         int prevLum = luminosity;
         luminosity = tag.getInt("Luminosity");
 
@@ -376,6 +436,7 @@ public class MelterBE extends SmartBlockEntity implements MenuProvider {
         heat.write(tag);
         tag.putFloat("MeltingProgress", meltingProgress);
         tag.putBoolean("Melting", melting);
+        tag.putInt("LitTime", litTime);
         itemInventory.save(tag, registries);
         if (!clientPacket) return;
         if (forceFluidLevelUpdate) tag.putBoolean("ForceFluidLevel", true);
@@ -424,7 +485,7 @@ public class MelterBE extends SmartBlockEntity implements MenuProvider {
     }
 
     public ItemStack getStack() {
-        return getItemInventory().getFirstItem();
+        return getItemInventory().getItem(INPUT);
     }
 
     public MelterInventory getItemInventory() {
@@ -456,7 +517,7 @@ public class MelterBE extends SmartBlockEntity implements MenuProvider {
 
     @Override
     public @Nullable AbstractContainerMenu createMenu(int i, @Nonnull Inventory inventory, @Nonnull Player player) {
-        if (itemInventory == null) itemInventory = new MelterInventory(1, this);
+        if (itemInventory == null) itemInventory = new MelterInventory(2, this);
         return new MelterMenu(i, inventory, itemInventory, worldPosition, data);
     }
 
